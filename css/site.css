@@ -216,7 +216,7 @@ h1{font-size:clamp(40px,5.4vw,88px)}
 .hero h1{font-size:min(8.2vw,15svh);line-height:.98;font-weight:300;letter-spacing:-.05em;margin-left:-.05em}.hero h1 span{display:block;white-space:nowrap}.hero h1 em{color:#a82c04;letter-spacing:-.04em}
 .hcopy p{max-width:44ch;margin-top:26px;font-size:clamp(17px,1.3vw,20px);color:#23211f}
 .hrow{display:flex;gap:12px;margin-top:28px}.hrow .pill{min-height:64px;padding-inline:28px;flex:none}
-@media(min-width:861px) and (max-width:1200px){.hero .go{max-width:296px}}
+@media(min-width:861px){.hrow{flex-direction:column;align-items:flex-start;gap:14px}}@media(min-width:861px) and (max-height:700px){.hero h1{font-size:min(8.2vw,12.5svh)}.hcopy p{margin-top:18px}.hrow{margin-top:20px;gap:10px}.hero .go,.hrow .pill{height:56px;min-height:56px}}
 .hbeat{width:min(38vw,560px)}.hbeat h2{font-weight:300;font-size:clamp(40px,5.6vw,92px);line-height:1;letter-spacing:-.05em}.hbeat p{margin-top:22px;max-width:34ch;font-size:clamp(17px,1.4vw,21px);color:#23211f}
 
 .quiet{padding-block:clamp(110px,17vw,240px)}.quiet p{font-size:clamp(34px,5.6vw,86px);line-height:1.08;letter-spacing:-.04em;font-weight:300;max-width:15em;text-wrap:balance}
