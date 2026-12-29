@@ -66,10 +66,11 @@ def shell(body,here='',cls=''):
 <nav class="tabs" aria-label="Quick links">{tabs}</nav>
 <script src="js/lenis.min.js"></script>
 <script src="js/scrollcraft.js"></script>
-<script src="js/site.js"></script>
+<script src="js/site.js"></script>{HERO3D if here=="index.html" else ""}
 </body>
 </html>
 '''
+HERO3D='\n<script src="js/hero.js"></script>'
 pages=[]
 def write(name,title,desc,body,cls='',extra=''):
     s=head(title,desc,extra)+shell(body,name,cls); assert '{{' not in s,name
@@ -86,7 +87,7 @@ def contact_sec(h1=False):
     return s.replace('<h2>Tell us','<h1>Tell us').replace('</em></h2>','</em></h1>') if h1 else s
 stages=f'<button type="button" data-f="all" aria-pressed="true"><i></i>Everything<span>{N}</span></button>'+''.join(f'<button type="button" data-f="{k}" aria-pressed="false"><i></i>{e(t)}<span>{len(L)}</span></button>' for k,w,t,d,L in S)
 def finder(h='h2',full=False):
-    hits=''.join(f'<li data-g="{k}"><a href="{href(s)}">{e(n)}{ic("arr")}</a></li>' for k,w,t,d,L in S for n,s in L)
+    hits=''.join(f'<li data-g="{k}"><a href="{href(s)}">{ic(k)}{e(n)}</a></li>' for k,w,t,d,L in S for n,s in L)
     s=re.search(r'<section class="finder".*?</section>',tp,re.S)[0].replace('{{STAGES}}',stages).replace('{{HITS}}',hits).replace('{{N}}',str(N)).replace('<h2>Find your service</h2>',f'<{h}>Find your service</{h}>')
     if full: s=s.replace('class="finder"','class="finder full"').replace('#contact','contact.html')
     return s
@@ -94,12 +95,52 @@ def close(h,p,ask,svc=''):
     return f'''<section class="end" data-sc-act="flow"><div class="wrap"><div class="endc"><div class="endb" aria-hidden="true"></div><h2>{e(h)}</h2><p>{e(p)}</p><div class="acts"><a class="pill hot" href="contact.html"{f' data-ask="{e(svc)}" data-type="{e(ask)}"' if svc else ''}>Book a consultation</a><a class="pill soft" href="tel:18004103090">1800 410 3090</a></div></div></div></section>'''
 cast=''.join(f'<li class="{"on" if i==0 else ""}"><button type="button" aria-label="{n}, {e(r)}"><img src="img/p-{k}.webp" alt="" loading="lazy"><span class="v">{n.split()[0]}</span><span class="h"><b>{n}</b>{e(r)}</span></button></li>' for i,(k,n,r) in enumerate(T))
 nums=re.search(r'<ul class="nums">.*?</ul>',tp,re.S)[0].replace('class="rise"','data-sc-in')
+# Companies by state: State-wise Distribution report, 28 rows, 1,115 records. Change the numbers here; colours, bars and shares follow.
+SD=[('Maharashtra',254),('Gujarat',183),('Uttar Pradesh',111),('Karnataka',60),('Rajasthan',60),('Delhi',59),('West Bengal',52),('Bihar',49),('Madhya Pradesh',49),('Haryana',43),('Telangana',33),('Tamil Nadu',27),('Chhattisgarh',21),('Jharkhand',19),('Assam',16),('Punjab',15),('Andhra Pradesh',13),('Odisha',10),('Uttarakhand',10),('Himachal Pradesh',9),('Jammu & Kashmir',9),('Kerala',6),('Manipur',2),('Arunachal Pradesh',1),('Goa',1),('Meghalaya',1),('Puducherry',1),('Tripura',1)]
+STOTAL=sum(n for _,n in SD); band=lambda n: 4 if n>=100 else 3 if n>=50 else 2 if n>=10 else 1
+srows=''.join(f'<li class="b{band(n)}"><button type="button" data-s="{i}" aria-pressed="false"><span>{s.replace("&","&amp;")}</span><i style="--w:{n/SD[0][1]*100:.1f}%"></i><b>{n}</b><span class="vh">{"company" if n==1 else "companies"}, {n/STOTAL*100:.1f}%</span></button></li>' for i,(s,n) in enumerate(SD))
+skey=''.join(f'<li class="b{b}"><i></i>{t}</li>' for b,t in ((1,'1 to 9'),(2,'10 to 49'),(3,'50 to 99'),(4,'100 or more')))
+def state_map():
+    # map_states.json holds the dots of map.svg grouped by the state they fall in
+    import json
+    left=json.load(open(HERE+'/map_states.json')); s=open(HERE+'/map.svg').read()
+    a=''.join(f'<g class="s b{band(n)}" data-s="{i}"><path id="m{i}" d="{left.pop(k)}"/><use href="#m{i}" class="hit"/></g>' for i,(k,n) in enumerate(SD))
+    dots='<g class="dots" stroke-linecap="round" fill="none"><path class="b0" d="'+''.join(left.values())+'"/>'+a+'</g>'
+    return s[:s.index('<g stroke-linecap')].replace('Dotted map of India with a pin at Ahmedabad','Dotted map of India. Bigger, darker dots mark the states with more companies. The list gives every number.')+dots+s[s.index('<g class="pin"'):]
 GD=[('top-government-schemes-for-startups-and-msmes-in-india-2026-guide','Top government schemes for startups and MSMEs in India','2026 guide'),('how-to-register-a-company-in-india','How to register a company in India','Registration'),('national-agriculture-innovation-fund-naif','National Agriculture Innovation Fund (NAIF)','Funding, in Hinglish')]
 guides=''.join(f'<li><a href="{s}.html"><span>{c}</span><b>{t}</b><i class="round">{ic("arr")}</i></a></li>' for s,t,c in GD)
-def rev(r,dark,g):
-    q,n,ro,s=r
-    return f'<figure class="{"dk" if dark else "lt"}" data-r="{g}"{"" if g==0 else " hidden"}><blockquote>{e(q)}</blockquote><figcaption><span><b>{e(n)}</b>{e(ro)}</span><i>{"<svg><use href=#check></use></svg>" if dark else ""}{e(s)}</i></figcaption></figure>'
-reviews=''.join(rev(R[a],0,g)+rev(R[b],1,g) for g,(a,b) in enumerate([(0,1),(3,4),(2,5)]))
+# Reviews. Videos: the "Success Story" playlist on the SME Experts YouTube channel; names and businesses as shown on each video.
+# (video id, name, business, what we did, stage colour, service page, words for its button, cover crop: card = framed cover, full = plain video, then a closer zoom where a caption would be cut)
+PLAYLIST='https://www.youtube.com/playlist?list=PLgHnrO0U1H5DQ_sHf7JXcNI-hiuSg_yqC'; VCOUNT=28
+V=[('Z7LR8ni86Uk','Sarit P Sahu','Eco-Consize','₹30 lakh seed fund','fund','startup-india-seed-fund-scheme-sisfs','See the Seed Fund service','card 1.5'),
+('OEZ4F2nX-Sg','Monika Patel','Chloris Green','Company and trademark','start','private-limited-company-registration','See company registration','card'),
+('sSNgDKEt0_w','Hironmoni Borgohain Gogoi','Sonar Asom Responsible Tourism Ventures','Startup India and GST','certify','startup-india-certification','See Startup India certification','card 1.32'),
+('-sxdJRYdPWw','Sunil Pruthi','Comfort Aura (OPC)','Import export code','start','import-export-code-iec-registration','See import export code','card'),
+('4Nv5yGUAp9g','Dr. Babita Singh','Home Castle World','Startup India','certify','startup-india-certification','See Startup India certification','card'),
+('OoDUYvmREus','Harshad Dhoka','Maj Silver Arts','Company setup','start','private-limited-company-registration','See company registration','card 1.5'),
+('JmnHBkRIeYs','MKB Group','Private limited company','Agriculture funding','fund','naiff','See agriculture funding','card 1.5'),
+('usVl02vDJYY','Dr. Sharaf Alam','Shazia Memorial Foundation','Funding applications','fund','services','See funding services','card'),
+('FR4QaWAYBq4','LM Beverages','ISO-certified business','ISO certificate','certify','iso-certification','See ISO certification','full')]
+# Google Business profile, read 29 December 2026. Update these numbers together.
+GSCORE,GSTARS='4.9',{5:258,4:9,3:0,2:0,1:4}
+GLINK='https://www.google.com/maps/place/SME+EXPERTS+PRIVATE+LIMITED/@22.9992597,72.5017685,17z/data=!4m8!3m7!1s0x395e9bee08f62c0b:0xb562f0e4dd332008!8m2!3d22.9992597!4d72.5017685!9m1!1b1!16s%2Fg%2F11x1ffzfgh'
+# Word for word from five-star Google reviews
+GR=[('I was pleasantly surprised to receive the Startup Certificate within just two hours through your team.','Venu Gopal Reddy'),
+('Their team turned what could have been a lengthy process into a seamless experience, helping us secure our startup certificate and DSC in just a few hours.','Monika Chauhan'),
+('I would like to express my sincere appreciation for the smooth and efficient processing of my PMEGP application.','Dr. Gagan Mahalwanshi'),
+('Their end-to-end guidance and consultancy cover every aspect of the business, making complex processes simple and actionable.','Abhay Dubey'),
+('The team was professional, responsive, and made every step clear and hassle-free.','Sagar Adulkar'),
+('The team members are very polite and cooperative with the customers.','Bhaskar Surale')]
+def video(i,copy=''):
+    y,n,b,w,f,s,t,c=V[i]; c=c.split()
+    return f'<li data-g="{f}"{copy and " class=copy aria-hidden=true"}><a href="https://www.youtube.com/shorts/{y}" target="_blank" rel="noopener"{copy and " tabindex=-1"} data-i="{i}" data-v="{y}" data-b="{e(b)}" data-s="{s}.html" data-t="{e(t)}"><span class="ph {c[0]}"{" style=--z:"+c[1] if len(c)>1 else ""}><img src="https://i.ytimg.com/vi_webp/{y}/oardefault.webp" alt="" width="1080" height="1920" loading="lazy" decoding="async"></span><span class="nm"><span class="vh">Play video: </span><b>{e(n)}</b><span>{e(w)}</span></span><i class="pl"><svg><use href="#play"/></svg></i></a></li>'
+def col(k): r=range(k,len(V),2); return ''.join(video(i) for i in r)+''.join(video(i,'x') for i in r)
+import math
+STARS=''.join('M'+'L'.join(f'{12+24*k+(10.5 if a%2==0 else 4.6)*math.sin(a*math.pi/5):.1f} {12.6-(10.5 if a%2==0 else 4.6)*math.cos(a*math.pi/5):.1f}' for a in range(10))+'z' for k in range(5))
+GC=sum(GSTARS.values())
+RV={'COL1':col(0),'COL2':col(1),'PLAYLIST':PLAYLIST,'VCOUNT':str(VCOUNT),'GSCORE':GSCORE,'GCOUNT':str(GC),'GLINK':GLINK,'STARS':STARS,
+'GKEY':'<span data-marks="'+','.join(f'{k}:{n}' for k,n in GSTARS.items())+f'" id="gkey"><b>{GSTARS[5]}</b> gave five stars, <b>{GSTARS[4]}</b> gave four and <b>{GSTARS[1]}</b> gave one.</span>',
+'GQUOTES':''.join(f'<li{" class=copy aria-hidden=true" if k else ""}><figure><svg class="st" viewBox="0 0 120 24" role="img" aria-label="Five stars"><use href="#stars"/></svg><blockquote>{e(q)}</blockquote><figcaption><svg aria-hidden="true"><use href="#google"/></svg>{e(n)}</figcaption></figure></li>' for k in range(3) for q,n in GR)}
 
 # ---------- home
 def home():
@@ -112,15 +153,13 @@ def home():
     a=''.join(f'<li><img src="img/c-{k}.webp" alt="{n}"></li>' for k,n in C); strip=f'<ul>{a}</ul><ul aria-hidden="true">'+re.sub('alt="[^"]*"','alt=""',a)+'</ul>'
     for k,v in dict(STRIP=strip,TILES=tiles,LINES=lines,BOARDS=boards,SAYS=says,HSEG=hseg).items(): B=B.replace('{{'+k+'}}',v)
     B=B.replace('id="meet"','id="meet" data-sc-act="flow"').replace('class="serif rise"','class="serif" data-sc-cue="0.24" data-sc-kinetic="lines"').replace('<p class="rise">','<p data-sc-in>')
-    order=[5,0,2,1,3,4,6]; crowd=''.join(f'<li><i></i><img src="img/p-{T[j][0]}.webp" alt=""{" fetchpriority=high" if j==1 else ""}><span><b>{T[j][1]}</b>{e(T[j][2])}</span></li>' for j in order)
-    hero=f'''<section class="hero" id="top" data-sc-act="pin" data-sc-span="2.8"><div class="hstage" data-sc-stage>
-  <div class="hlight" id="hlight" aria-hidden="true"></div>
-  <h1 id="hh"><span>From foundation</span> <span>to <em>growth</em></span></h1>
-  <div class="hcopy" data-sc-cue="0 0.3 0 0.6"><p>We register your company, protect your brand, get you certified and help you secure funding. One team in Ahmedabad, working across India.</p>
-    <div class="hrow"><form class="go" id="go" role="search"><label class="vh" for="goq">What do you need?</label><input id="goq" type="search" placeholder="What do you need?" autocomplete="off" enterkeyhint="search"><button type="submit">Go</button></form><a class="pill dark" href="#contact">Book a consultation</a></div></div>
-  <p class="hbeat" data-sc-cue="0.5 1 0.25 0">The people who carry your file from first call to approval.</p>
-  <ul class="crowd" id="crowd" aria-label="The team">{crowd}</ul>
-  <div class="haze" aria-hidden="true"></div>
+    bt=[('Protect the name.','Trademark, copyright and patent filings, so what you build stays yours.','0.15 0.35 0.12 0.12'),('Get it certified.','GST, FSSAI, ISO, Udyam and more, each filed with the right office.','0.35 0.56 0.12 0.12'),('Fund the next floor.','Government schemes, seed funds and loans that fit where you are now.','0.56 0.785 0.12 0.1'),('Open the next branch.','A logo, a website and marketing that bring people to the door.','0.79 1 0.14 0')]
+    beats=''.join(f'<div class="hwrap"><article class="hbeat" data-sc-cue="{c}"><h2>{h}</h2><p>{p}</p></article></div>' for h,p,c in bt)
+    hero=f'''<section class="hero" id="top" data-sc-act="pin" data-sc-span="4.8"><div class="hstage" data-sc-stage>
+  <canvas class="h3d" id="h3d" aria-hidden="true"></canvas>
+  <div class="hwrap"><div class="hcopy" data-sc-cue="0 0.15 0 0.4"><h1><span>From foundation</span> <span>to <em>growth</em></span></h1><p>We register your company, protect your brand, get you certified and help you secure funding. One team in Ahmedabad, working across India.</p>
+    <div class="hrow"><form class="go" id="go" role="search"><label class="vh" for="goq">What do you need?</label><input id="goq" type="search" placeholder="What do you need?" autocomplete="off" enterkeyhint="search"><button type="submit">Go</button></form><a class="pill dark" href="#contact">Book a consultation</a></div></div></div>
+  {beats}
 </div></section>
 '''
     sheets=['PAN card','Aadhaar card','Project report','Address proof','Bank details','Photograph','Incorporation certificate','Rent agreement']
@@ -137,11 +176,12 @@ def home():
   <div class="fbar" id="fbar"><i></i>{fbtn}</div>
 </div></section>
 '''
-    mp=open(HERE+'/map.svg').read().replace('</svg>','<g class="pin small" transform="translate(668 361)"><ellipse cx="10" cy="2" rx="16" ry="4" fill="#0003"/><path d="M0 0C-8-18-26-30-26-52a26 26 0 0 1 52 0C26-30 8-18 0 0Z" fill="#ed4c1a" transform="scale(.7)"/><circle cy="-36" r="7" fill="#fff"/></g></svg>')
-    reach=re.search(r'<section class="reach".*?</section>',tp,re.S)[0].replace('{{MAP}}',mp).replace('class="rise"','data-sc-in')
-    revs=re.search(r'<section class="reviews".*?</section>',tp,re.S)[0].replace('{{REVIEWS}}',reviews)
+    mp=state_map().replace('</svg>','<g class="pin small" transform="translate(668 361)"><ellipse cx="10" cy="2" rx="16" ry="4" fill="#0003"/><path d="M0 0C-8-18-26-30-26-52a26 26 0 0 1 52 0C26-30 8-18 0 0Z" fill="#ed4c1a" transform="scale(.7)"/><circle cy="-36" r="7" fill="#fff"/></g></svg>')
+    reach=re.search(r'<section class="reach".*?</section>',tp,re.S)[0].replace('{{MAP}}',mp).replace('{{STATES}}',srows).replace('{{SKEY}}',skey).replace('{{STOTAL}}',f'{STOTAL:,}').replace('{{SN}}',str(len(SD))).replace('class="rise"','data-sc-in')
+    revs=re.search(r'<section class="reviews".*?</section>',tp,re.S)[0]
+    for k,x in RV.items(): revs=revs.replace('{{'+k+'}}',x)
     gsec=f'<section class="guides"><div class="wrap"><h2 data-sc-in>Read before you apply</h2><ul data-sc-in data-sc-stagger="70">{guides}</ul></div></section>'
-    meta='<meta name="claude:search" content="Website for SME Experts, a business consultancy in Ahmedabad. The homepage scrolls from the team, through a corridor of services and a service search, to a scene where loose papers become one file and then a certificate, then results, reviews and an enquiry form. Further pages cover 35 services, the team, careers, guides and policies. Soft grey and white cards in window light, light sans type, orange accents, app-style tab bar on phones.">\n'
+    meta='<meta name="claude:search" content="Website for SME Experts, a business consultancy in Ahmedabad. The homepage opens on a miniature shop that gains a name board, certificates, new floors and new branches as you scroll, then scrolls through a corridor of services and a service search, to a scene where loose papers become one file and then a certificate, then results, reviews and an enquiry form. Further pages cover 35 services, the team, careers, guides and policies. Soft grey and white cards in window light, light sans type, orange accents, app-style tab bar on phones.">\n'
     write('index.html','SME Experts','Company registration, trademarks, certifications, government schemes and funding support for startups and SMEs across India. SME Experts, Ahmedabad.',hero+B+finder()+file+reach+revs+gsec+contact_sec(),'home',meta)
 
 # ---------- services

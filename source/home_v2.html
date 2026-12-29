@@ -88,13 +88,33 @@
   <ul class="nums"><li class="rise"><b data-n="3400">3,400+</b><span>Startup India certificates facilitated</span></li><li class="rise"><b data-n="105">105+</b><span>startups supported in securing Seed Fund</span></li><li class="rise"><b data-n="15">15+</b><span>clients granted 80-IAC tax exemption</span></li><li class="rise"><b>₹42+ lakh</b><span>sanctioned under RKVY-RAFTAAR</span></li><li class="rise"><b>₹25+ lakh</b><span>MSME Design grant disbursed</span></li></ul></div>
   <div class="ground"><div class="tilt" id="tilt">{{MAP}}</div>
     <div class="call c1"><b>Head office, Ahmedabad</b><span>Palladium Building, Prahlad Nagar</span></div>
-    <div class="call c2"><b>North East</b><span>₹4+ lakh mobilised via the North East Entrepreneurship Development Program</span></div></div>
+    <div class="call c2"><b>North East</b><span>₹4+ lakh mobilised via the North East Entrepreneurship Development Program</span></div>
+    <p class="spot" id="spot" hidden></p>
+    <div class="bystate" id="bystate"><h3>Companies by state</h3><p>{{STOTAL}} companies across {{SN}} states and union territories</p>
+      <ol>{{STATES}}</ol><button type="button" class="pill soft wide" id="sall" aria-expanded="false">Show all {{SN}}</button>
+      <ul class="skey" aria-label="Companies per state">{{SKEY}}</ul></div></div>
 </section>
 
-<section class="reviews" id="reviews"><div class="wrap"><div class="frame">
-  <div class="rtop"><h2><span>What clients say</span> once the work is done</h2><div class="seg" id="rseg" role="group" aria-label="Review topic"><i></i><button type="button" aria-pressed="true">Startup India</button><button type="button" aria-pressed="false">Funding</button><button type="button" aria-pressed="false">Registration</button></div></div>
-  <div class="tray" id="tray" aria-live="polite">{{REVIEWS}}</div>
-</div></div></section>
+<section class="reviews" id="reviews">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="play" viewBox="0 0 24 24"><path d="M8 5.200v13.600a.8.800 0 0 0 1.200.700l10.800-6.800a.8.800 0 0 0 0-1.400L9.200 4.500A.8.800 0 0 0 8 5.200z" fill="currentColor"/></symbol><symbol id="google" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.560 12.250c0-.780-.070-1.530-.200-2.250H12v4.260h5.920a5.060 5.060 0 0 1-2.200 3.320v2.770h3.570c2.080-1.920 3.270-4.740 3.270-8.100z"/><path fill="#34A853" d="M12 23c2.970 0 5.460-.980 7.280-2.660l-3.570-2.770c-.980.660-2.230 1.060-3.710 1.060-2.860 0-5.290-1.930-6.160-4.530H2.180v2.840A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.840 14.090A6.600 6.600 0 0 1 5.490 12c0-.730.130-1.430.350-2.090V7.070H2.180A11 11 0 0 0 1 12c0 1.780.430 3.450 1.180 4.930z"/><path fill="#EA4335" d="M12 5.380c1.620 0 3.060.560 4.210 1.640l3.150-3.150C17.450 2.090 14.970 1 12 1A11 11 0 0 0 2.180 7.070l3.660 2.840C6.710 7.310 9.140 5.380 12 5.380z"/></symbol><symbol id="stars" viewBox="0 0 120 24"><path fill="currentColor" d="{{STARS}}"/></symbol></svg>
+  <div class="goog" id="goog"><canvas id="sky" aria-hidden="true"></canvas>
+    <div class="wrap rtwo">
+      <div class="gsum"><h2>Clients tell it better than we do</h2>
+        <div class="num" id="num"><b>{{GSCORE}}</b></div>
+        <p class="gof"><svg><use href="#google"/></svg>out of 5 on Google</p>
+        <p class="gkey">Every star here is one review. {{GKEY}}</p>
+        <div class="gacts"><a class="pill" href="{{GLINK}}" target="_blank" rel="noopener">Read all {{GCOUNT}} on Google</a><a class="rall" href="{{PLAYLIST}}" target="_blank" rel="noopener">See all {{VCOUNT}} client videos</a></div></div>
+      <div class="vcols" id="vcols" role="group" aria-label="Client videos"><div class="vcol"><ul class="vup">{{COL1}}</ul></div><div class="vcol"><ul class="vdown">{{COL2}}</ul></div></div>
+    </div>
+    <div class="said" role="group" aria-label="Google reviews"><ul>{{GQUOTES}}</ul></div>
+    <div class="wrap rstop"><button type="button" id="still"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pa" d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="pb" d="M8 5l11 7-11 7z" fill="currentColor"/></svg><span>Pause movement</span></button></div>
+  </div>
+  <dialog id="vd" aria-labelledby="vdn"><div class="vbox"><div class="vscreen" id="vscreen"></div>
+    <div class="vinfo"><button type="button" class="round vx" aria-label="Close video"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg></button>
+      <p class="tagc" id="vdt"></p><h3 id="vdn"></h3><p id="vdb"></p>
+      <a class="pill go2" id="vds" href="services.html"></a>
+      <div class="vnav"><button type="button" class="round" data-d="-1" aria-label="Previous video"><svg><use href="#arr"/></svg></button><button type="button" class="round" data-d="1" aria-label="Next video"><svg><use href="#arr"/></svg></button><a id="vdy" target="_blank" rel="noopener">Watch on YouTube</a></div></div></div></dialog>
+</section>
 
 <section class="team" id="team"><div class="wrap"><h2 class="rise">The people on your file</h2></div>
   <ul class="cast" id="cast">{{CAST}}</ul></section>
@@ -105,7 +125,7 @@
   <div class="talk"><h2>Tell us what you are <em>building</em></h2>
     <div class="art"><svg class="curve" viewBox="0 0 600 360" aria-hidden="true"><path class="grid" d="M150 20V340M250 20V340M350 20V340M450 20V340M60 100H540M60 200H540M60 300H540"/><path fill="url(#fade)" d="M228 238C262 238 262 176 296 176S338 60 380 60 440 116 480 116V300H228Z"/><path class="ln" id="curve" pathLength="1" d="M10 250C50 300 84 296 108 246S168 190 200 236 262 176 296 176 338 60 380 60 440 116 480 112 556 80 590 30"/><circle cx="380" cy="60" r="10"/></svg>
       <a class="disc d1" href="mailto:contact@smeexperts.in" aria-label="Email contact@smeexperts.in"><svg><use href="#send"/></svg></a><a class="disc d2" href="tel:18004103090" aria-label="Call 1800 410 3090"><svg><use href="#phone"/></svg></a>
-      <div class="crew"><i><svg><use href="#cal"/></svg></i><img src="img/a-naina.webp" alt="Naina Vaghela"><img src="img/a-mayur.webp" alt="Mayur Mori"><b>+5</b></div></div>
+      <div class="crew" aria-hidden="true"><i data-g="start"><svg><use href="#start"/></svg></i><i data-g="protect"><svg><use href="#protect"/></svg></i><i data-g="certify"><svg><use href="#certify"/></svg></i><i data-g="fund"><svg><use href="#fund"/></svg></i><i data-g="expand"><svg><use href="#expand"/></svg></i></div></div>
     <dl><div><dt>Toll free</dt><dd><a href="tel:18004103090">1800 410 3090</a></dd></div><div><dt>Consultation</dt><dd><a href="tel:+919376086000">+91 93760 86000</a><a href="tel:+919376164000">+91 93761 64000</a></dd></div><div><dt>Email</dt><dd><a href="mailto:contact@smeexperts.in">contact@smeexperts.in</a></dd></div><div><dt>Office</dt><dd>Palladium Building, B1-1201, Corporate Road, near Vodafone House, Prahlad Nagar, Ahmedabad, Gujarat 380015</dd></div></dl></div>
   <form class="ask" id="form" novalidate>
     <fieldset><legend>What do you need?</legend><div class="opts">{{OPTS}}</div></fieldset>
