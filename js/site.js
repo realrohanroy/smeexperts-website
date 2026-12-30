@@ -255,5 +255,11 @@
   $('#copy').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText($('#out').textContent); b.textContent = 'Copied'; } catch { getSelection().selectAllChildren($('#out')); b.textContent = 'Text selected'; } setTimeout(() => b.textContent = 'Copy text', 2500); };
   }
   // the tab bar steps aside while the phone keyboard is open
-  const typing = e => root.classList.toggle('typing', e.type === 'focusin' && e.target.matches('input:not([type=radio]),textarea')); addEventListener('focusin', typing); addEventListener('focusout', typing);
+  /* phone menu: closes on a choice, a tap outside, Escape, or when the full header returns */
+  const burger = $('#burger'), menu = $('#menu'), openMenu = v => { menu.classList.toggle('open', v); burger.setAttribute('aria-expanded', v); };
+  burger.onclick = () => openMenu(burger.getAttribute('aria-expanded') !== 'true');
+  document.addEventListener('click', e => { if (!burger.contains(e.target) && (e.target.closest('a') || !menu.contains(e.target))) openMenu(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) { openMenu(false); burger.focus(); } });
+  $('#head').addEventListener('focusout', e => { if (e.relatedTarget && !$('#head').contains(e.relatedTarget)) openMenu(false); });
+  matchMedia('(min-width:861px)').addEventListener('change', () => openMenu(false));
 }
