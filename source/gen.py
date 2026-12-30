@@ -60,19 +60,16 @@ def shell(body,here='',cls=''):
     home=here=='index.html'; c='#contact' if home else 'contact.html'
     L=lambda h:h.replace('index.html','') if home else h
     nav=''.join(f'<a href="{L(h)}"{" aria-current=page" if h==here else ""}>{t}</a>' for h,t in NAV)
-    def tab(h,i,t):
-        on=h==here; k=' '.join(x for x in ['add' if not t else '','on' if on and t else ''] if x)
-        return f'<a href="{h}"{f' class="{k}"' if k else ""}{" aria-current=page" if on else ""}{"" if t else ' aria-label="Start an enquiry"'}>{ic(i)}{t}</a>'
-    tabs=''.join(tab(*x) for x in [('index.html','home','Home'),('services.html','folder','Services'),(c,'plus',''),('about.html','user','About'),('blog.html','doc','Guides')])
     return f'''<body class="{cls}">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>{icons}{defs}</svg>
 <div class="sun" id="sun" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="head" id="head">
   <a class="logo" href="{'#main' if home else 'index.html'}" aria-label="SME Experts, home"><img src="img/logo.webp" alt="smeexperts" width="640" height="109"></a>
-  <nav aria-label="Main">{nav}</nav>
+  <nav id="menu" aria-label="Main">{nav}<div class="mx"><a class="pill hot" href="{c}">Book a consultation</a><a class="line" href="tel:18004103090">Call 1800 410 3090</a></div></nav>
   <a class="pill dark cta" href="{c}">Book a consultation</a>
   <a class="round callm" href="tel:18004103090" aria-label="Call 1800 410 3090">{ic('phone')}</a>
+  <button type="button" class="round burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i></button>
 </header>
 <main id="main">
 {body}
@@ -82,7 +79,7 @@ def shell(body,here='',cls=''):
   <div class="legal">{re.search(r'<div class="legal">(.*?)</div>',tp,re.S)[1]}</div>
   <nav class="pol" aria-label="Policies"><span>© 2026 SME Experts</span><a href="privacy-policy.html">Privacy policy</a><a href="terms-conditions.html">Terms and conditions</a><a href="cancellation-refund-policy.html">Cancellation and refunds</a><a href="contact-us-policy.html">Contact policy</a></nav>
 </div></footer>
-<nav class="tabs" aria-label="Quick links">{tabs}</nav>{"" if here in NOLEAD else lead()}
+{"" if here in NOLEAD else lead()}
 <script src="js/lenis.min.js"></script>
 <script src="js/scrollcraft.js"></script>
 <script src="js/site.js"></script>{"" if here in NOLEAD else LEADJS}{HERO3D if here=="index.html" else ""}
@@ -201,7 +198,7 @@ def home():
     revs=re.search(r'<section class="reviews".*?</section>',tp,re.S)[0]
     for k,x in RV.items(): revs=revs.replace('{{'+k+'}}',x)
     gsec=f'<section class="guides"><div class="wrap"><h2 data-sc-in>Read before you apply</h2><ul data-sc-in data-sc-stagger="70">{guides}</ul></div></section>'
-    meta='<meta name="claude:search" content="Website for SME Experts, a business consultancy in Ahmedabad. The homepage opens on a pixel world of Indian businesses (farm, factory, building site, market, lab, launch pad) that the camera travels through as you scroll, then scrolls through a corridor of services and a service search, to a scene where loose papers become one file and then a certificate, then results, reviews and an enquiry form. Further pages cover 35 services, the team, careers, guides and policies. Soft grey and white cards in window light, light sans type, orange accents, app-style tab bar on phones.">\n'
+    meta='<meta name="claude:search" content="Website for SME Experts, a business consultancy in Ahmedabad. The homepage opens on a miniature 3D world of Indian businesses at dusk (farm, factory, building site, brand vault, lab, launch pad) that the camera travels through as you scroll, then scrolls through a corridor of services and a service search, to a scene where loose papers become one file and then a certificate, then results, reviews and an enquiry form. Further pages cover 35 services, the team, careers, guides and policies. Soft grey and white cards in window light, light sans type, orange accents, a menu button in the header on phones.">\n'
     write('index.html','SME Experts','Company registration, trademarks, certifications, government schemes and funding support for startups and SMEs across India. SME Experts, Ahmedabad.',hero+B+finder()+file+reach+revs+gsec+contact_sec(),'home',meta)
 
 # ---------- services
