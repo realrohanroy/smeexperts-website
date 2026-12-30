@@ -37,6 +37,25 @@ def head(title,desc,extra=''):
 </head>
 '''
 NAV=[('services.html','Services'),('index.html#process','How it works'),('about.html','About'),('blog.html','Guides'),('career.html','Careers')]
+# Call-back pop-up. Paste the Google Apps Script web app address (ends in /exec) here; setup steps are in source/leads.gs.
+LEADS_URL=''
+NOLEAD={'contact.html','career.html','privacy-policy.html','terms-conditions.html','cancellation-refund-policy.html','contact-us-policy.html'}
+NEED=['Company registration','Trademark, copyright or patent','Certificates and licences','Funding, loans or subsidies','Logo, website or marketing','Something else']
+def lead():
+    o=''.join(f'<option>{x}</option>' for x in NEED)
+    return f'''
+<dialog class="lead" id="lead" data-url="{LEADS_URL}" data-lenis-prevent aria-labelledby="l-t"><div class="lbox">
+  <button type="button" class="round lx" aria-label="Close">{ic('plus')}</button>
+  <form novalidate><h2 id="l-t">Get a call from our team</h2><p>We call Monday to Saturday, 10 AM to 6 PM.</p>
+    <label for="l-n">Your name</label><input id="l-n" name="name" autocomplete="name" maxlength="80" required>
+    <label for="l-p">Mobile number</label><input id="l-p" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required>
+    <label for="l-s">What do you need?</label><select id="l-s" name="need"><option>Not sure yet</option>{o}</select>
+    <input class="lhp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="lerr" id="l-err" role="alert"></p>
+    <button type="submit" class="pill hot">Request a call</button>
+    <small>By sending this you agree to a call from SME Experts. <a href="privacy-policy.html">Privacy policy</a></small></form>
+  <div id="l-done" hidden><h2 tabindex="-1">We have your request</h2><p>Our team will call you Monday to Saturday, between 10 AM and 6 PM.</p><button type="button" class="pill dark" id="l-ok">Back to the site</button></div>
+</div></dialog>'''
 def shell(body,here='',cls=''):
     home=here=='index.html'; c='#contact' if home else 'contact.html'
     L=lambda h:h.replace('index.html','') if home else h
@@ -63,13 +82,14 @@ def shell(body,here='',cls=''):
   <div class="legal">{re.search(r'<div class="legal">(.*?)</div>',tp,re.S)[1]}</div>
   <nav class="pol" aria-label="Policies"><span>© 2026 SME Experts</span><a href="privacy-policy.html">Privacy policy</a><a href="terms-conditions.html">Terms and conditions</a><a href="cancellation-refund-policy.html">Cancellation and refunds</a><a href="contact-us-policy.html">Contact policy</a></nav>
 </div></footer>
-<nav class="tabs" aria-label="Quick links">{tabs}</nav>
+<nav class="tabs" aria-label="Quick links">{tabs}</nav>{"" if here in NOLEAD else lead()}
 <script src="js/lenis.min.js"></script>
 <script src="js/scrollcraft.js"></script>
-<script src="js/site.js"></script>{HERO3D if here=="index.html" else ""}
+<script src="js/site.js"></script>{"" if here in NOLEAD else LEADJS}{HERO3D if here=="index.html" else ""}
 </body>
 </html>
 '''
+LEADJS='\n<script src="js/lead.js"></script>'
 HERO3D='\n<script src="js/hero.js"></script>'
 pages=[]
 def write(name,title,desc,body,cls='',extra=''):
