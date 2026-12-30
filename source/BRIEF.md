@@ -8,11 +8,11 @@ Self-authored under explicit creative delegation. The owner was not interviewed;
 - Feeling curve: drawn in (the shop opens) > oriented (five needs) > carried (corridor) > in control (finder) > quiet (one sentence) > relief (the file, peak) > trust (numbers, reviews) > decided (enquiry).
 - Peak and signature: loose papers gather into one folder, the folder is filed, a certificate rises out of it. Largest span, quiet before it.
 - Tell someone: "The site puts your paperwork in order while you scroll."
-- Hero: black ground, white copy on the left, a pixel world of small cubes seen from above at an angle (js/hero.js, plain WebGL2). Districts: launch pad and lab, solar and wind, construction, IT park, market street, factory, farm, textiles, food, river. Everything moves by itself; the scroll moves the camera: whole world (start), market (protect), factory and farm (certify), building site gaining two floors (fund), rocket launch (expand). The world dims behind the copy. Ground dots light up under the pointer and people hop. No logo and no team photos in the scene. The header keeps its white card on this page.
+- Hero: light, copy on the left, a WebGL miniature of a client's business. The shop opens on load; scrolling adds its name board (protect), certificates (certify), two floors (fund) and new branches (expand). The sky passes from a blue morning to a navy evening with lit windows over the same scroll. No logo and no team photos in the scene. Surfaces are real materials (brick, plaster, timber, paving, tarmac, cloth, glass with rooms behind it) painted by code at load, with soft sun shadows, corner shading and reflections; the sun moves with the scroll. Slow devices drop to a lower resolution.
 - Corridor colours: one per stage (Start sky blue, Protect royal blue, Certify mint, Fund orange, Expand gold on navy). Set in site.css through data-stage on #room and nth-child on .board. The finder keeps the same colours through data-f and data-g.
-- Devices in order: hero pixel world, line draw, depth corridor, live filter, word ink, assembly pin, count and tilt, card swap, held close.
+- Devices in order: hero shop, line draw, depth corridor, live filter, word ink, assembly pin, count and tilt, card swap, held close.
 - Service pages: the service's own documents leave the folder and become its checklist, then word ink, benefits (rail or sliding rows by group), dark checklist, drawn step line, questions, held close.
-- Phones: hero copy above, the world below; papers sit above the copy; checklist is two columns.
+- Phones: hero copy above, the shop below; papers sit above the copy; checklist is two columns.
 - Reduced motion: no pins, everything laid out as a normal page.
 
 | Grammar | Nav | Hero | Sequence | Close | Signature |
