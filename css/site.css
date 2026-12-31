@@ -320,6 +320,6 @@ details{border-radius:26px;background:var(--card);box-shadow:var(--soft);margin-
 @media(max-width:560px){.lead{margin:auto 0 0;width:100vw}.lbox{border-radius:30px 30px 0 0;padding:68px 20px calc(18px + var(--sb))}}
 @media(prefers-reduced-motion:no-preference){.lead[open]{animation:leadin .45s var(--ease)}@keyframes leadin{from{opacity:0;transform:translateY(28px)}}}
 @media(min-width:861px) and (max-width:1180px){.hcopy p{max-width:calc(47vw - var(--gut))}}
-/* home hero: the world is dark behind the copy, so its text is white and the header keeps its card */
-.hero .hstage{background:#000;color:#fff}.hero h1 em{color:#ff7a45}.hero :is(.hcopy,.hbeat) p,.hwrap:last-child .hbeat p{color:#dcdad6}.hero .hrow .pill.dark{background:linear-gradient(#fff,#ece9e5);color:var(--ink);box-shadow:none}.hero .go{color:var(--ink);box-shadow:none}
-.home .head{background:#fbfaf9;box-shadow:none}.home .head.on{background:#fbfaf9e8;box-shadow:var(--soft)}.calm .hero .hbeat,.no3d .hbeat{color:#fff!important}.calm .hero .hbeat p,.no3d .hbeat p{color:#dcdad6!important}
+/* home hero: a white veil lies over the world behind the copy, so its text is dark and the header keeps its card */
+.hero .hstage{background:#fbfaf8}.hwrap:last-child .hbeat{color:var(--ink)}.hero :is(.hcopy,.hbeat) p,.hwrap:last-child .hbeat p{color:#23211f}
+.home .head{background:#fbfaf9;box-shadow:var(--soft)}.home .head.on{background:#fbfaf9e8}
