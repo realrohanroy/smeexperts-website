@@ -1,5 +1,5 @@
 """Builds pixel-world/ : the home page of the pixel-world-hero branch, on its own link beside the main site.
-Run from the repo root on main after changing that branch: python source/pixel.py
+Run from the repo root on main after changing that branch, and after every run of gen.py: python source/pixel.py
 Only the page, its stylesheet and the hero script are copied; pictures, fonts and the other pages are shared with the main site."""
 import re, subprocess
 from pathlib import Path
@@ -17,4 +17,5 @@ page = page.replace('@import url("css/', '@import url("../css/')
 assert 'srcset=' not in page
 for f, s in {'index.html': page, 'css/site.css': show('css/site.css'), 'js/hero.js': show('js/hero.js')}.items():
     p = out / f; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(s, encoding='utf-8', newline='\n')
-print('pixel-world/ built')
+from stamp import stamp
+print('pixel-world/ built, version', stamp(out, ['index.html']))

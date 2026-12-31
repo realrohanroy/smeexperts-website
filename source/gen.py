@@ -347,3 +347,4 @@ for gi,g in enumerate(S):
 services(); about(); career(); posts(); policies()
 write('contact.html','Contact'+BR,'Call 1800 410 3090 or write to SME Experts, Palladium Building, Prahlad Nagar, Ahmedabad.',contact_sec(True),'ct')
 print(len(pages),'pages'); print([s for s,d in desc.items() if not d])
+from stamp import stamp; print('version',stamp(OUT,pages))  # new files show up at once; run pixel.py after this
