@@ -389,8 +389,8 @@ o=vec4(clamp(1.-s*1.15/float(K),0.,1.),0.,0.,1.);}`;
     const FB = COM + `uniform sampler2D A,Z;out vec4 o;void main(){ivec2 i=ivec2(gl_FragCoord.xy),m=textureSize(A,0)-1,mz=textureSize(Z,0)-1;float d=texelFetch(Z,min(i*2,mz),0).r,s=0.,t=0.;for(int x=-2;x<2;x++)for(int y=-2;y<2;y++){ivec2 j=clamp(i+ivec2(x,y),ivec2(0),m);float w=max(0.,1.-abs(texelFetch(Z,min(j*2,mz),0).r-d)*700.)+1e-3;s+=texelFetch(A,j,0).r*w;t+=w;}o=vec4(s/t);}`;
     const FD = COM + `in vec2 uv;uniform sampler2D A;uniform float k;out vec4 o;void main(){vec2 e=.5/vec2(textureSize(A,0));vec4 s=texture(A,uv+e*vec2(1.5,.6)*1.2)+texture(A,uv+e*vec2(-.6,1.5)*1.2)+texture(A,uv-e*vec2(1.5,.6)*1.2)+texture(A,uv-e*vec2(-.6,1.5)*1.2);s*=.25;o=k>.5?vec4(s.rgb*s.a,1.):s;}`;
     const FU = COM + `in vec2 uv;uniform sampler2D A;out vec4 o;void main(){vec2 e=1./vec2(textureSize(A,0));vec3 s=texture(A,uv).rgb*4.;for(int i=0;i<4;i++){float a=float(i)*1.5708;vec2 d=vec2(cos(a),sin(a));s+=texture(A,uv+d*e).rgb*2.+texture(A,uv+vec2(d.x-d.y,d.x+d.y)*e).rgb;}o=vec4(s/16.*.86,1.);}`;
-    const FC = COM + `in vec2 uv;uniform sampler2D A,B,Ao;uniform vec4 mk;uniform vec3 rs;out vec4 o;void main(){vec4 c=texture(A,uv);vec3 g=texture(B,uv).rgb;float ao=texture(Ao,uv).r;c.rgb*=mix(mix(vec3(.30,.27,.36),vec3(1.),ao),vec3(1.),c.a*.85);g=1.-exp(-g*1.15);c.rgb=1.-(1.-c.rgb)*(1.-g);
-vec2 w=vec2(uv.x,1.-uv.y);vec2 m=(w-mk.xy)/mk.zw;m.x=max(m.x,0.);m*=m;float veil=rs.z*(1.-smoothstep(.82,1.5,pow(dot(m,m),.25)));vec2 e=uv-.5;c.rgb*=1.-dot(e,e)*.55;c.rgb=mix(c.rgb,vec3(.988,.982,.972),veil);o=vec4(c.rgb+(hh(gl_FragCoord.xy)-.5)/255.,1.);}`;
+    const FC = COM + `in vec2 uv;uniform sampler2D A,B,Ao;uniform vec4 b0,b1;uniform vec4 rs;out vec4 o;float soft(vec2 p,vec4 b){float d=length(max(abs(p-b.xy)-b.zw,0.))/rs.w;return 1.-smoothstep(.08,1.,d);}void main(){vec4 c=texture(A,uv);vec3 g=texture(B,uv).rgb;float ao=texture(Ao,uv).r;c.rgb*=mix(mix(vec3(.30,.27,.36),vec3(1.),ao),vec3(1.),c.a*.85);g=1.-exp(-g*1.15);c.rgb=1.-(1.-c.rgb)*(1.-g);
+vec2 w=vec2(uv.x,1.-uv.y)*rs.xy;float veil=rs.z*(1.-(1.-soft(w,b0))*(1.-soft(w,b1)));vec2 e=uv-.5;c.rgb*=1.-dot(e,e)*.55;c.rgb=mix(c.rgb,vec3(.988,.982,.972),veil);o=vec4(c.rgb+(hh(gl_FragCoord.xy)-.5)/255.,1.);}`;
 
     const par = gl.getExtension('KHR_parallel_shader_compile'), sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; };
     const make = (v, f) => { const p = gl.createProgram(), a = sh(gl.VERTEX_SHADER, v), b = sh(gl.FRAGMENT_SHADER, f); gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p); p.parts = [a, b]; return p; };
@@ -448,6 +448,13 @@ vec2 w=vec2(uv.x,1.-uv.y);vec2 m=(w-mk.xy)/mk.zw;m.x=max(m.x,0.);m*=m;float veil
         const rc = rb(gl.RGBA8), rd = rb(gl.DEPTH_COMPONENT24), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rc); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rd);
         B = { rc, rd, ms: { f, w, h }, pic: target(tex(w, h, gl.RGBA8), tex(w, h, gl.DEPTH_COMPONENT24, gl.NEAREST)), ao: target(tex(...half(1), gl.R8)), as: target(tex(...half(1), gl.R8)), gl: [1, 2, 3, 4, 5, 6].map(k => target(tex(...half(k), HDR))) };
       };
+      // a white veil lies behind the words only: two soft boxes per camera stop, measured from the text (middle and half size, in px) and run out to the near edge of the screen
+      let TEXT = [];
+      const measure = () => {
+        const o = cv.getBoundingClientRect(), box = (...els) => { const q = els.filter(Boolean).flatMap(e => { const g = document.createRange(); g.selectNodeContents(e); return [...(e.matches('form,a') ? [e.getBoundingClientRect()] : g.getClientRects())]; }).filter(k => k.width), x0 = -W * .2, x1 = tall ? W * 1.2 : Math.max(...q.map(k => k.right)) - o.left, y0 = tall ? -H * .2 : Math.min(...q.map(k => k.top)) - o.top, y1 = Math.max(...q.map(k => k.bottom)) - o.top; return [(x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2]; };
+        const a = hero.querySelectorAll('h1>span'), all = [[box(a[0]), box(a[1], hero.querySelector('.hcopy p'), ...hero.querySelectorAll('.hrow form,.hrow>a'))], ...[...hero.querySelectorAll('.hbeat')].map(e => [box(e.querySelector('h2')), box(e.querySelector('p'))])];
+        if (all.length === 5 && all.flat(2).every(isFinite)) TEXT = all;
+      };
       const size = () => { W = cv.clientWidth || 1; H = cv.clientHeight || 1; tall = W < 861 && H > W; const d = Math.min(devicePixelRatio || 1, 2, Math.sqrt((phone ? 1.5e6 : 3.6e6) / (W * H))) * ql, w = Math.max(2, Math.round(W * d)), h = Math.max(2, Math.round(H * d)); if (B && w === cv.width && h === cv.height) return; cv.width = w; cv.height = h; buffers(); };
       const goal = q => 1 + [.13, .34, .54, .75].reduce((s, a) => s + clamp((q - a) / .14), 0);
 
@@ -459,8 +466,7 @@ vec2 w=vec2(uv.x,1.-uv.y);vec2 m=(w-mk.xy)/mk.zw;m.x=max(m.x,0.);m*=m;float veil
         // the same view backwards: which spot of ground is under a point of the picture
         const under = (x, y) => { const X = (x - ox) / pj[0], Y = (y - oy) / pj[1] + c[1] * ce, D = -Y / se; return [c[0] + ca * X + sa * D, c[2] - sa * X + ca * D]; };
         [ptr.gx, ptr.gz] = under(ptr.mx, ptr.my);
-        const mk = tall ? [.5, mix(.22, .10, k), 1.3, mix(.33, .21, k)] : [.19, mix(.47, .5, k), mix(.45, .33, k), .9], fl = calm ? 0 : .92, // a white veil behind the copy: centre, size, strength
-          sun = ss(0, 1.1, enter), lamp = ss(.5, 1.9, enter);
+        const bx = TEXT.length ? TEXT[i].map((q, n) => q.map((v, m) => mix(v, TEXT[i + 1][n][m], f))) : null, fl = calm || !bx ? 0 : .92, sun = ss(0, 1.1, enter), lamp = ss(.5, 1.9, enter);
 
         movingLights.length = 0; movers.forEach((o, n) => { if (!o) return; o.f(t, o); md.set([o.x, o.y, o.z, Math.max(0, o.s), o.yaw, o.spin, o.walk, o.amp], n * 8); }); scatter(t); if (ptr.on > .02) shine(movingLights, ptr.gx, ptr.gz, 30, 30, 0, K.or, 1.1 * ptr.on);
         bind('Mv', mv); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 2, movers.length, gl.RGBA, gl.FLOAT, md);
@@ -484,7 +490,7 @@ vec2 w=vec2(uv.x,1.-uv.y);vec2 m=(w-mk.xy)/mk.zw;m.x=max(m.x,0.);m*=m;float veil
         gl.disable(gl.DEPTH_TEST); bind('Z', B.pic.d); on2(B.ao); gl.useProgram(G.ao); gl.uniform4fv(G.ao.u.pj, pj); gl.uniform2f(G.ao.u.sz, B.pic.w, B.pic.h); full(); bind('A', B.ao.c); on2(B.as); gl.useProgram(G.soft); full();
         gl.useProgram(G.down); B.gl.forEach((g, n) => { bind('A', n ? B.gl[n - 1].c : B.pic.c); gl.uniform1f(G.down.u.k, n ? 0 : 1); on2(g); full(); });
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(G.up); for (let n = B.gl.length - 1; n > 0; n--) { bind('A', B.gl[n].c); on2(B.gl[n - 1]); full(); } gl.disable(gl.BLEND);
-        on2(null); gl.useProgram(G.out); bind('A', B.pic.c); bind('B', B.gl[0].c); bind('Ao', B.as.c); gl.uniform4fv(G.out.u.mk, mk); gl.uniform3f(G.out.u.rs, cv.width, cv.height, fl); full(); gl.enable(gl.DEPTH_TEST);
+        on2(null); gl.useProgram(G.out); bind('A', B.pic.c); bind('B', B.gl[0].c); bind('Ao', B.as.c); if (fl) { gl.uniform4fv(G.out.u.b0, bx[0]); gl.uniform4fv(G.out.u.b1, bx[1]); } gl.uniform4f(G.out.u.rs, W, H, fl, clamp(W * .125, 64, 220)); full(); gl.enable(gl.DEPTH_TEST);
       };
       const frame = now => {
         if (!on) return; raf = requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt; enter += dt;
@@ -496,7 +502,7 @@ vec2 w=vec2(uv.x,1.-uv.y);vec2 m=(w-mk.xy)/mk.zw;m.x=max(m.x,0.);m*=m;float veil
       ptr.mx = ptr.my = 0; clock = 12;
       cv.addEventListener('webglcontextlost', () => { run(false); fail(); });
       if (calm) { const still = () => { size(); T = 1; draw(12); }; still(); addEventListener('resize', still); } else {
-        size(); document.fonts && document.fonts.ready.then(letters); new ResizeObserver(size).observe(cv);
+        size(); measure(); document.fonts && document.fonts.ready.then(() => { letters(); measure(); }); new ResizeObserver(() => { size(); measure(); }).observe(cv);
         let vis = false; new IntersectionObserver(l => { vis = l[l.length - 1].isIntersecting; run(vis && !document.hidden); }).observe(hero);
         document.addEventListener('visibilitychange', () => run(vis && !document.hidden));
         if (matchMedia('(hover:hover)').matches) {
